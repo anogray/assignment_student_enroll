@@ -2,8 +2,8 @@
 
 ## Overview
 
-This API allows managing **students, courses, colleges, timetables, and enrollments** while ensuring **timetable clash prevention**.
-It’s built using **NestJS** with **TypeORM** and **PostgreSQL**, and is documented via **Swagger**.
+This API allows management of **students, colleges, courses, timetables, and enrollments**, ensuring timetable clash detection and proper college-course relationships.
+Built with **NestJS**, **TypeORM**, and **PostgreSQL**, with **Swagger** for API documentation.
 
 ---
 
@@ -11,30 +11,32 @@ It’s built using **NestJS** with **TypeORM** and **PostgreSQL**, and is docume
 
 1. **Student Management**
 
-   * Create new students
-   * View all students or a single student
+   * Create students
+   * Retrieve all students or a specific student by ID
 
 2. **College Management**
 
-   * Create new colleges
-   * View colleges and their courses
+   * Create colleges
+   * List colleges
+   * Retrieve courses by college
 
 3. **Course Management**
 
-   * Create courses assigned to a college
-   * View course details including timetable
+   * Create courses
+   * Get course details by ID
+   * Get timetables for a course
 
 4. **Timetable Management (Admin)**
 
-   * Add, update, or remove timetable slots for courses
-   * Prevent overlapping slots within a course
-   * Prevent clashes with enrolled students’ existing courses
+   * Add, update, remove timetable slots
+   * Prevent overlapping slots for the same course
+   * Prevent clashes with enrolled students
 
 5. **Enrollment**
 
    * Enroll a student in multiple courses
-   * Check for timetable clashes across selected courses
-   * Ensure all courses belong to the same college as the student
+   * Validate timetable clashes across selected and already enrolled courses
+   * Ensure courses belong to the same college as the student
 
 ---
 
@@ -50,39 +52,46 @@ It’s built using **NestJS** with **TypeORM** and **PostgreSQL**, and is docume
 
 ### **Colleges**
 
-| Method | Endpoint        | Description                            |
-| ------ | --------------- | -------------------------------------- |
-| POST   | `/colleges`     | Create a new college                   |
-| GET    | `/colleges`     | List all colleges                      |
-| GET    | `/colleges/:id` | Get courses and students for a college |
+| Method | Endpoint        | Description               |
+| ------ | --------------- | ------------------------- |
+| POST   | `/colleges`     | Create a new college      |
+| GET    | `/colleges`     | List all colleges         |
+| GET    | `/colleges/:id` | Get courses by college ID |
 
 ### **Courses**
 
-| Method | Endpoint       | Description                            |
-| ------ | -------------- | -------------------------------------- |
-| GET    | `/courses/:id` | Get course details including timetable |
+| Method | Endpoint                 | Description                          |
+| ------ | ------------------------ | ------------------------------------ |
+| POST   | `/courses`               | Create a new course                  |
+| GET    | `/courses/:id`           | Get course by ID                     |
+| GET    | `/courses/:id/timetable` | Get all timetable slots for a course |
 
-### **Timetables (Admin)**
+### **Timetables**
 
-| Method | Endpoint                 | Description                         |
-| ------ | ------------------------ | ----------------------------------- |
-| POST   | `/admin/timetable`       | Add a timetable slot for a course   |
-| PATCH  | `/admin/timetable/:id`   | Update an existing timetable slot   |
-| DELETE | `/admin/timetable/:id`   | Remove a timetable slot             |
-| GET    | `/timetables`            | List all timetables                 |
-| GET    | `/timetables/course/:id` | Get timetable for a specific course |
+| Method | Endpoint                 | Description                        |
+| ------ | ------------------------ | ---------------------------------- |
+| GET    | `/timetables`            | Get all timetables                 |
+| GET    | `/timetables/course/:id` | Get timetable entries for a course |
+
+### **Admin (Timetable Management)**
+
+| Method | Endpoint               | Description                       |
+| ------ | ---------------------- | --------------------------------- |
+| POST   | `/admin/timetable`     | Add a timetable slot for a course |
+| PATCH  | `/admin/timetable/:id` | Update a timetable slot           |
+| DELETE | `/admin/timetable/:id` | Remove a timetable slot           |
 
 ### **Enrollments**
 
-| Method | Endpoint       | Description                                                     |
-| ------ | -------------- | --------------------------------------------------------------- |
-| POST   | `/enrollments` | Enroll a student in multiple courses (checks timetable clashes) |
+| Method | Endpoint       | Description                          |
+| ------ | -------------- | ------------------------------------ |
+| POST   | `/enrollments` | Enroll a student in multiple courses |
 
 ---
 
-## Sample Requests
+## Example Requests
 
-### Enroll Student
+### **Enroll a Student**
 
 ```http
 POST /enrollments
@@ -94,7 +103,7 @@ Content-Type: application/json
 }
 ```
 
-**Response if conflict exists:**
+**Possible Response:**
 
 ```json
 {
@@ -104,9 +113,7 @@ Content-Type: application/json
 }
 ```
 
----
-
-### Add Timetable (Admin)
+### **Add a Timetable Slot (Admin)**
 
 ```http
 POST /admin/timetable
@@ -132,51 +139,57 @@ Content-Type: application/json
 }
 ```
 
+### **Get Course Timetable**
+
+```http
+GET /courses/1/timetable
+```
+
 ---
 
 ## Validation Rules
 
-* **Day of week:** `0` = Sunday, `6` = Saturday
-* **Time overlap prevention:**
+* **Day of Week:** 0 = Sunday, 6 = Saturday
+* **Timetable Overlap:**
 
-  * No two timetable slots for the same course may overlap
-  * Student cannot enroll in courses that have overlapping timetables
-* **College consistency:** Student can only enroll in courses belonging to their college
+  * No overlapping slots within the same course
+  * No overlapping slots with already enrolled courses
+* **College Check:** Students can only enroll in courses from their college
 
 ---
 
-## Setup
+## Setup Instructions
 
-1. Clone the repository:
+1. **Clone the repository:**
 
 ```bash
 git clone <repo_url>
 cd student-enrollment-api
 ```
 
-2. Install dependencies:
+2. **Install dependencies:**
 
 ```bash
 npm install
 ```
 
-3. Create a `.env` file with the following variables:
+3. **Create `.env` file:**
 
 ```env
 DB_HOST=localhost
 DB_PORT=5432
 DB_USER=postgres
 DB_PASS=root
-DB_NAME=assignment_student_enroll
+DB_NAME=student_enrollment
 ```
 
-4. Run the application:
+4. **Run the application:**
 
 ```bash
 npm run start:dev
 ```
 
-5. Access Swagger documentation:
+5. **Swagger Documentation:**
 
 ```
 http://localhost:3000/api
@@ -189,17 +202,15 @@ http://localhost:3000/api
 * **Backend:** NestJS
 * **ORM:** TypeORM
 * **Database:** PostgreSQL
-* **Validation & DTOs:** class-validator, class-transformer
-* **API Docs:** Swagger
+* **Validation:** class-validator, class-transformer
+* **Documentation:** Swagger
 
 ---
 
 ## Notes
 
-* Timetable management and enrollment are separated:
-
-  * **Admin** handles creation, update, removal of timetables.
-  * **EnrollmentService** handles student course enrollment while checking timetable clashes.
-* You **cannot bypass timetable clash validation**; the API will respond with `409 Conflict` if conflicts are detected.
+* Admin handles **timetable management**, while **EnrollmentService** handles student enrollment and clash detection.
+* API ensures **no timetable conflicts**, enforcing college-course consistency.
 
 ---
+
