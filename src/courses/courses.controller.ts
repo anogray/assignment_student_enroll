@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Get, Param } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, NotFoundException } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { CoursesService } from './courses.service';
 import { CreateCourseDto } from './dto/create-course.dto';
@@ -16,13 +16,17 @@ export class CoursesController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a course by ID' })
-  findOne(@Param('id') id: number) {
-    return this.service.findOne(id);
+  async findOne(@Param('id') id: number) {
+    const response =  await this.service.findOne(id);
+    if(!response){
+       throw new NotFoundException(`Course ID ${id} not found`);
+    }
+    return response;
   }
 
   @Get(':id/timetable')
   @ApiOperation({ summary: 'Get all timetable slots for a course' })
-  getTimetable(@Param('id') id: number) {
+  async getTimetable(@Param('id') id: number) {
     return this.service.findTimetable(id); // you can create findTimetable in service
   }
 }

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Student } from './student.entity';
 import { Repository } from 'typeorm';
@@ -21,10 +21,17 @@ export class StudentsService {
     });
   }
 
-  findOne(id: number) {
-    return this.repo.findOne({
+  async findOne(id: number) {
+    const response = await this.repo.findOne({
       where: { id },
       relations: ['college', 'studentCourses', 'studentCourses.course'],
     });
+    if (!response) {
+      throw new ConflictException(
+        'No student found',
+      );
+    }
+
+    return response;
   }
 }

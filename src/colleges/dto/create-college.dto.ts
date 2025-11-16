@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsNotEmpty } from 'class-validator';
+import { IsString, IsNotEmpty, IsInt } from 'class-validator';
 
 export class CreateCollegeDto {
   @ApiProperty({ example: 'Engineering College' })
@@ -7,3 +7,12 @@ export class CreateCollegeDto {
   @IsNotEmpty()
   name: string;
 }
+
+export class CoursesByCollegeDto {
+  @ApiProperty({ example: 1 })
+  @IsInt()
+  @IsNotEmpty()
+  id: number;
+}
+
+

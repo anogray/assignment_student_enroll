@@ -19,6 +19,7 @@ async function bootstrap() {
     .setDescription('API for student-course enrollment with timetable clash checking')
     .setVersion('1.0')
     .addTag('Enrollments')
+    .addTag('Admin') 
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

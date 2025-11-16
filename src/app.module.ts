@@ -9,6 +9,7 @@ import { CoursesModule } from './courses/courses.module';
 import { CollegesModule } from './colleges/college.module';
 
 import * as dotenv from 'dotenv';
+import { AdminModule } from './admin/admin.module';
 dotenv.config();
 
 @Module({
@@ -30,6 +31,7 @@ dotenv.config();
     CoursesModule,
     TimetablesModule,
     EnrollmentModule,
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [AppService],

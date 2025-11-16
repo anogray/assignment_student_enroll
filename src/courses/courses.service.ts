@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Course } from './courses.entity';
 import { Repository } from 'typeorm';
@@ -21,12 +25,21 @@ export class CoursesService {
     if (!college)
       throw new NotFoundException(`College ID ${dto.collegeId} not found`);
 
+    // Check if course code already exists for this college
+    const existing = await this.repo.findOne({
+      where: { code: dto.code, college: { id: dto.collegeId } },
+    });
+    if (existing) {
+      throw new ConflictException(
+        `Course with code ${dto.code} already exists in this college`,
+      );
+    }
+
     const course = this.repo.create({
       code: dto.code,
       name: dto.name,
       college,
     });
-
     return this.repo.save(course);
   }
 
